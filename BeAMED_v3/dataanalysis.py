@@ -7,9 +7,9 @@ from scipy.special import erf
 import matplotlib.animation as animation
 import time
 from typing import Literal
-from .datatypes import DischargeData_h5
+from BeAMED_v3.datatypes import DischargeData_h5
 import h5py
-from .hdf5_reader import HDF5Reader
+from BeAMED_v3.hdf5_reader import HDF5Reader
 
 plt.rcParams['text.usetex'] = False
 

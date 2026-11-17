@@ -7,10 +7,10 @@ import time
 from collections import deque
 import threading
 
-from datatypes import ActionResult, ConnectResult
-from gui.frames.styles import HeaderLabel, IND_ON, IND_ERROR, ValueDisplay, IndicatorButton
-from gui.frames.baseframe import BaseFrame
-from threadcontroller import Controller
+from BeAMED_v3.datatypes import ActionResult, ConnectResult
+from BeAMED_v3.gui.frames.styles import HeaderLabel, IND_ON, IND_ERROR, ValueDisplay, IndicatorButton
+from BeAMED_v3.gui.frames.baseframe import BaseFrame
+from BeAMED_v3.threadcontroller import Controller
 
 class PressureFrame(BaseFrame):
     POLL_MS = 100

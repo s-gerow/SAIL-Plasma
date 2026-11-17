@@ -4,17 +4,17 @@ import threading
 import tkinter as tk
 from tkinter import ttk
 
-from gui.logger import QueueHandler
-from gui.terminal import BenchTerminal
-from gui.threadmonitor import ThreadMonitor
-from gui.frames.baseframe import BaseFrame
-from gui.frames.oscilloscopeframe import OscilloscopeFrame
-from gui.frames.nidaqframe import PressureFrame
-from gui.frames.multimeterframe import MultimeterFrame
-from gui.frames.powersupplyframe import PowerFrame
-from gui.frames.experimentframe import ExperimentControlFrame
-from threadcontroller import Controller
-from datatypes import ConnectResult, ActionResult, DisconnectResult, ExperimentComplete
+from BeAMED_v3.gui.logger import QueueHandler
+from BeAMED_v3.gui.terminal import BenchTerminal
+from BeAMED_v3.gui.threadmonitor import ThreadMonitor
+from BeAMED_v3.gui.frames.baseframe import BaseFrame
+from BeAMED_v3.gui.frames.oscilloscopeframe import OscilloscopeFrame
+from BeAMED_v3.gui.frames.nidaqframe import PressureFrame
+from BeAMED_v3.gui.frames.multimeterframe import MultimeterFrame
+from BeAMED_v3.gui.frames.powersupplyframe import PowerFrame
+from BeAMED_v3.gui.frames.experimentframe import ExperimentControlFrame
+from BeAMED_v3.threadcontroller import Controller
+from BeAMED_v3.datatypes import ConnectResult, ActionResult, DisconnectResult, ExperimentComplete
 
 class BeAMEDWindow(tk.Tk):
     POLL_INTERVAL_MS = 50

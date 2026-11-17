@@ -6,8 +6,8 @@ import threading
 import numpy as np
 import pyvisa
 
-from equipment.visaequipment import VisaEquipment
-from datatypes import PowerSeries
+from BeAMED_v3.equipment.visaequipment import VisaEquipment
+from BeAMED_v3.datatypes import PowerSeries
 
 class Keithley2260B_800_1(VisaEquipment):
     def __init__(self, manager: pyvisa.ResourceManager, name: str = "pwr",  resource_id: str = "ASRL3::INSTR", abort_event:threading.Thread|None=None):

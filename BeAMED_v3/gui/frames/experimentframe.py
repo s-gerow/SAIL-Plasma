@@ -5,9 +5,9 @@ from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 import logging
 
-from gui.frames.styles import ValueLabel, HeaderLabel
-from threadcontroller import Controller, ActionResult
-from datatypes import ExperimentParams
+from BeAMED_v3.gui.frames.styles import ValueLabel, HeaderLabel
+from BeAMED_v3.threadcontroller import Controller, ActionResult
+from BeAMED_v3.datatypes import ExperimentParams
 
 
 class ExperimentControlFrame:

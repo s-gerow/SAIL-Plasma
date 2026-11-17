@@ -8,8 +8,8 @@ from nidaqmx.stream_readers import AnalogMultiChannelReader
 import nidaqmx.constants
 from typing import Literal
 
-from datatypes import PressureTimeseries, MFCTimeseries
-from equipment.baseequipment import Equipment
+from BeAMED_v3.datatypes import PressureTimeseries, MFCTimeseries
+from BeAMED_v3.equipment.baseequipment import Equipment
 
 class NIDAQEquipment(Equipment):
     def __init__(self, name: str = "nidaq", device_id="NI_DAQ", kp: float = 1.0, ki: float = 0.1, abort_event: threading.Event | None = None):
@@ -136,8 +136,8 @@ class NIDAQEquipment(Equipment):
     def set_PI(self, kp:float, ki:float,pressure_torr:float):
         self.mfc.set_PI(kp, ki, pressure_torr)
 
-    def start_PI(self, settled_event: threading.Event | None = None):
-        self.mfc.start_pi(settled_event =settled_event)
+    def start_PI(self, settled_event: threading.Event | None = None, settle_time: float | None = None):
+        self.mfc.start_pi(settled_event =settled_event, settle_time=settle_time)
 
     def stop_PI(self):
         self.mfc.stop_pi()
@@ -377,7 +377,7 @@ class subsystemMFC:
     #     return sccm
     
     def start_pi(self, settled_event: threading.Event | None = None,
-                 tolerance: float = 0.05, settle_time: float=200.0):
+                 tolerance: float = 0.05, settle_time: float=360.0):
         if self._running:
             self.logger.warning("PI control loop already runnning")
             return

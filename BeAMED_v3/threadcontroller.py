@@ -5,10 +5,10 @@ import queue
 import logging
 import time
 from typing import Any
-from .equipment.baseequipment import Equipment
-from .datatypes import ConnectResult, ActionResult, DisconnectResult, DischargeMeta, RunData, ExperimentParams, DischargeComplete, DischargeData, DischargeSkipped, PressureTimeseries, MFCTimeseries
-from .hdf5_writer import HDF5Writer
-from .process import ExperimentProcess
+from BeAMED_v3.equipment.baseequipment import Equipment
+from BeAMED_v3.datatypes import ConnectResult, ActionResult, DisconnectResult, DischargeMeta, RunData, ExperimentParams, DischargeComplete, DischargeData, DischargeSkipped, PressureTimeseries, MFCTimeseries
+from BeAMED_v3.hdf5_writer import HDF5Writer
+from BeAMED_v3.process import ExperimentProcess
 import os
 from pathlib import Path
 

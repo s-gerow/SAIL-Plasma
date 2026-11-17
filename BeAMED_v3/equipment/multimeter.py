@@ -7,8 +7,8 @@ import numpy as np
 import pyvisa
 from dataclasses import dataclass
 
-from equipment.visaequipment import VisaEquipment
-from datatypes import DMMSeries
+from BeAMED_v3.equipment.visaequipment import VisaEquipment
+from BeAMED_v3.datatypes import DMMSeries
 
 class KeithleyDMM6500(VisaEquipment):
     def __init__(self, manager: pyvisa.ResourceManager, name: str = "dmm", resource_id: str = "USB0::0x05E6::0x6500::04470458::INSTR", abort_event:threading.Thread|None=None):

@@ -5,12 +5,12 @@ from datetime import datetime
 from pathlib import Path
 import matplotlib.pyplot as plt
 import os
-from .datatypes import PaschenFigureData, DischargeData_h5, DischargeMeta, DischargeData, MFCTimeseries, PressureTimeseries, PowerSeries, DMMSeries, Waveform
+from BeAMED_v3.datatypes import PaschenFigureData, DischargeData_h5, DischargeMeta, DischargeData, MFCTimeseries, PressureTimeseries, PowerSeries, DMMSeries, Waveform
 
 class HDF5Reader:
     def __init__(self):
         self.filepath: Path | str | None = None
-        self._save_dir: Path = Path("c:/Users/gerows/Python/SAIL-Plasma/BeAMED_v3/data")
+        self._save_dir: Path = Path("C:/Users/gerows/OneDrive - Embry-Riddle Aeronautical University/data")
         self.open = False
 
     def is_open(self):

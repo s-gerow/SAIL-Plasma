@@ -5,9 +5,9 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolb
 import logging
 import time
 
-from gui.frames.baseframe import BaseFrame
-from gui.frames.styles import EnableButton, HeaderLabel, ValueDisplay
-from threadcontroller import Controller, ActionResult
+from BeAMED_v3.gui.frames.baseframe import BaseFrame
+from BeAMED_v3.gui.frames.styles import EnableButton, HeaderLabel, ValueDisplay
+from BeAMED_v3.threadcontroller import Controller, ActionResult
 
 class PowerFrame(BaseFrame):
     def __init__(self, parent, controller: Controller, equipment_name:str, text:str="Keithley 2260B-800-1"):

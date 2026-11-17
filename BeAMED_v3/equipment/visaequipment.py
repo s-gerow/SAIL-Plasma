@@ -1,7 +1,7 @@
 import pyvisa
 import threading
 
-from equipment.baseequipment import Equipment
+from BeAMED_v3.equipment.baseequipment import Equipment
 
 
 class VisaEquipment(Equipment):

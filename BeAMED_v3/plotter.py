@@ -7,11 +7,11 @@ import os
 import sys
 from pathlib import Path
 from functools import reduce
-from .gui.frames.styles import TreeButton, ScrollFrame
+from BeAMED_v3.gui.frames.styles import TreeButton, ScrollFrame
 from matplotlib.backends.backend_tkagg import (FigureCanvasTkAgg, NavigationToolbar2Tk)
 from matplotlib.figure import Figure
-from .dataanalysis import *
-from .datatypes import PaschenFigureData, DischargeData_h5, DischargeMeta, DischargeData
+from BeAMED_v3.dataanalysis import *
+from BeAMED_v3.datatypes import PaschenFigureData, DischargeData_h5, DischargeMeta, DischargeData
 from tkinter import messagebox
 from dataclasses import fields
 

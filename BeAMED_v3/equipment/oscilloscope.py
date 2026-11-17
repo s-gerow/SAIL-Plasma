@@ -6,8 +6,8 @@ import threading
 import numpy as np
 import pyvisa
 
-from equipment.visaequipment import VisaEquipment
-from datatypes import Waveform
+from BeAMED_v3.equipment.visaequipment import VisaEquipment
+from BeAMED_v3.datatypes import Waveform
 
 class SiglentSDS1204XE(VisaEquipment):
     """

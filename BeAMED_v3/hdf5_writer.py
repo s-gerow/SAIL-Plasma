@@ -3,14 +3,14 @@ import numpy as np
 import logging
 from datetime import datetime
 from pathlib import Path
-from .datatypes import RunData, ExperimentMeta, DischargeMeta, DischargeData
+from BeAMED_v3.datatypes import RunData, ExperimentMeta, DischargeMeta, DischargeData
 
 class HDF5Writer:
     def __init__(self, log_queue=None):
         self.logger = logging.getLogger("BeAMED.hdf5")
         self._filepath: Path | None = None
         self._meta: ExperimentMeta | None
-        self._save_dir: Path = Path("c:/Users/gerows/Python/SAIL-Plasma/BeAMED_v3/data")
+        self._save_dir: Path = Path("C:/Users/gerows/OneDrive - Embry-Riddle Aeronautical University/data")
 
     def new_file(self, filepath: str | Path, meta: ExperimentMeta):
         self._filepath = Path(filepath)

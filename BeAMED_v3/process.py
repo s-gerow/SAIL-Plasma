@@ -5,10 +5,10 @@ import time
 import threading
 import logging
 from typing import TYPE_CHECKING
-from .equipment.nidaqequipment import NIDAQEquipment
-from .equipment.oscilloscope import SiglentSDS1204XE
-from .equipment.multimeter import KeithleyDMM6500
-from .equipment.powersupply import Keithley2260B_800_1
+from BeAMED_v3.equipment.nidaqequipment import NIDAQEquipment
+from BeAMED_v3.equipment.oscilloscope import SiglentSDS1204XE
+from BeAMED_v3.equipment.multimeter import KeithleyDMM6500
+from BeAMED_v3.equipment.powersupply import Keithley2260B_800_1
 
 if TYPE_CHECKING:
     from .threadcontroller import Controller  # only imported for type hints, not at runtime
@@ -43,7 +43,8 @@ class ExperimentProcess:
         self.feedthrough_ground_event = threading.Event()
         self.feedthrough_gap_set_event = threading.Event()
         self.power_trigger = threading.Event()
-        self.oscope_trigger = threading.Event()       
+        self.oscope_trigger = threading.Event()  
+        self.pressure_flush_event = threading.Event()     
 
     def start(self, params: ExperimentParams):
         if self._thread and self._thread.is_alive():
@@ -155,7 +156,7 @@ class ExperimentProcess:
 
     def _run_discharge(self, pressure, params: ExperimentParams, nidaq, power) -> DischargeComplete | DischargeSkipped:
         # starting at atmosphere
-        MIN_PRESSURE = 0.3 # Torr
+        MIN_PRESSURE = 0.1 # Torr
         try:
             # because the valves and feedthrough are on different output tasks we need to either stop all of the
             # valves while setting feedthrough. or we set the feedthrough before all of the pressure stuff is done. 
@@ -205,23 +206,26 @@ class ExperimentProcess:
             self.logger.info(f"Chamber reached minimum pressure: {MIN_PRESSURE} Torr")
             time.sleep(0.5)
             self.controller.run("nidaq_pressure_read", 'nidaq', "start_pressure_acquisition")
-            if pressure > 2:
-                self.controller.run("nidaq_open_secondary_pump", 'nidaq', "open_valve", valve=1)
-            # if pressure > 1.7 and pressure <= 1.9:
-            #     return DischargeSkipped(params.index, "invalid pressure")
-            # set PI controller to target pressure with event
-            if pressure > 7.75:
-                self.controller.run("nidaq_close_valves", "nidaq", "close_valves")
+            # if pressure > 2:
+            #     self.controller.run("nidaq_open_secondary_pump", 'nidaq', "open_valve", valve=1)
+            # # set PI controller to target pressure with event
+            # if pressure > 7.75:
+            #     self.controller.run("nidaq_close_valves", "nidaq", "close_valves")
             # if pressure <= 1.7 or pressure > 1.9:
-            self.controller.run("nidaq_set_pi", 'nidaq', "set_PI", kp = 0.1, ki=0.005, pressure_torr = pressure)
-            self.controller.run("nidaq_start_pi", 'nidaq', "start_PI", settled_event = self.pi_settled_event)
+            self.controller.run("nidaq_set_pi", 'nidaq', "set_PI", kp = 0.2, ki=0, pressure_torr = pressure) #ki=0.005
+            if pressure < 1.5:
+                settle_time = 360
+            else:
+                settle_time=420
+            self.controller.run("nidaq_start_pi", 'nidaq', "start_PI", settled_event = self.pi_settled_event, settle_time=0)
             # wait for settled event to trigger
             while not self.pi_settled_event.is_set():
                 if self._abort.is_set():
                     self.logger.warning("Abort event detected. stopping discharge")
                     return DischargeSkipped(params.index, "aborted")
                 time.sleep(0.01)
-            self.logger.info(f"Chamber pressure stable at {nidaq.pressure.latest[1]} Torr")
+            self.controller.run("nidaq_stop_pi", "nidaq", "stop_PI")
+            self.logger.info(f"Chamber pressure at {nidaq.pressure.latest[1]} Torr")
             # set dmm in voltage mode
             self.controller.run("dmm_set_cont_mode", "dmm", "func_select", func="VOLT:DC")
             # start dmm reading
@@ -283,3 +287,11 @@ class ExperimentProcess:
             time.sleep(0.01)
         self.logger.info("Chamber reached atmospheric pressure")
         return
+
+    def _fill_chamber(self):
+        self.controller.run("nidaq_pressure_read", 'nidaq', "start_pressure_acquisition", stop_event = self.pressure_flush_event, target_=50, target_trigger='rising')
+        self.controller.run("nidaq_start_pi", 'nidaq', "start_PI", settled_event = self.pressure_flush_event, settle_time=0)
+        while not self.pressure_flush_event.is_set():
+            time.sleep(0.01)
+            self.logger.info("Chamber reached 50 Torr")
+            return

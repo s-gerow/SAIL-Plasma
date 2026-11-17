@@ -4,10 +4,10 @@ from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 import logging
 
-from gui.frames.styles import ValueDisplay
-from gui.frames.baseframe import BaseFrame
-from threadcontroller import Controller
-from datatypes import ActionResult, Waveform
+from BeAMED_v3.gui.frames.styles import ValueDisplay
+from BeAMED_v3.gui.frames.baseframe import BaseFrame
+from BeAMED_v3.threadcontroller import Controller
+from BeAMED_v3.datatypes import ActionResult, Waveform
 
 class OscilloscopeFrame(BaseFrame):
 

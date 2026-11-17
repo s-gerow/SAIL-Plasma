@@ -1,4 +1,4 @@
-from tkinter import ttk
+from tkinter import ttk, filedialog
 import tkinter as tk
 import nidaqmx
 import nidaqmx.constants
@@ -85,33 +85,40 @@ class MFCWindow(tk.Tk):
                         textvariable=self.tkmkspressure
                         ).grid(row=3, column=0)
         self.tkflowSignalOutput = tk.DoubleVar()
-        tk.Label(self.variableFrame, text="Flow Signal Output (0-5VDC)").grid(row=4,column=0)
+        self.tkmksvoltage = tk.DoubleVar()
+        tk.Label(self.variableFrame, text="MKS voltage").grid(row=4, column=0)
+        tk.Spinbox(self.variableFrame, 
+                   from_=-1,
+                   to=10,
+                   textvariable=self.tkmksvoltage).grid(row=5, column=0)
+        tk.Label(self.variableFrame, text="Flow Signal Output (0-5VDC)").grid(row=6,column=0)
         tk.Spinbox(self.variableFrame,
                         from_=0,
                         to = 5,
                         textvariable=self.tkflowSignalOutput
-                        ).grid(row=5, column=0)
+                        ).grid(row=7, column=0)
         self.tkpressure = tk.DoubleVar()
-        tk.Label(self.variableFrame, text="Pressure (Torr)").grid(row=6,column=0)
+        tk.Label(self.variableFrame, text="Pressure (Torr)").grid(row=8,column=0)
         tk.Spinbox(self.variableFrame,
                         from_=0,
                         to = 5,
                         textvariable=self.tkpressure
-                        ).grid(row=7, column=0)
+                        ).grid(row=9, column=0)
         
         self.tkgas = tk.StringVar()
-        tk.Label(self.variableFrame, text="Gas").grid(row=8,column=0)
+        tk.Label(self.variableFrame, text="Gas").grid(row=10,column=0)
         tk.Spinbox(self.variableFrame,
                         values=['N2','Ar'],
                         textvariable=self.tkgas
-                        ).grid(row=9, column=0)
+                        ).grid(row=11, column=0)
         
-        tk.Button(self.variableFrame, text="Start Monitoring", command=lambda: self.start_measure()).grid(row=10,column=0)
-        tk.Button(self.variableFrame, text='Stop Monitoring', command=lambda: self.stop_measure()).grid(row=11,column=0)
-        tk.Button(self.variableFrame, text='Vent Chamber',command=lambda: self.control_valve('vent')).grid(row=12,column=0)
-        tk.Button(self.variableFrame, text='Pump Chamber',command=lambda: self.control_valve('pump')).grid(row=13,column=0)
-        tk.Button(self.variableFrame, text='Open Small Vent',command=lambda: self.control_valve('small')).grid(row=14,column=0)
-        tk.Button(self.variableFrame, text='Close Valves',command=lambda: self.control_valve('stop')).grid(row=15,column=0)
+        tk.Button(self.variableFrame, text="Start Monitoring", command=lambda: self.start_measure()).grid(row=12,column=0)
+        tk.Button(self.variableFrame, text='Stop Monitoring', command=lambda: self.stop_measure()).grid(row=13,column=0)
+        tk.Button(self.variableFrame, text='Pump Chamber (small)',command=lambda: self.control_valve('vent')).grid(row=14,column=0)
+        tk.Button(self.variableFrame, text='Pump Chamber (Large)',command=lambda: self.control_valve('pump')).grid(row=15,column=0)
+        tk.Button(self.variableFrame, text='Open Vent',command=lambda: self.control_valve('small'), state='disabled').grid(row=16,column=0)
+        tk.Button(self.variableFrame, text='Close Valves',command=lambda: self.control_valve('stop')).grid(row=17,column=0)
+        tk.Button(self.variableFrame, text='Save Pressure Data',command=lambda: self.save_to_file()).grid(row=18,column=0)
 
         self.tkpressureSetPoint = tk.DoubleVar(value=1)
         tk.Label(self.variableFrame, text = "Pressure Set Point (Torr)").grid(row=0, column=1)
@@ -200,6 +207,7 @@ class MFCWindow(tk.Tk):
         else:
             self.measure.set()
         self.starttime = time.time()
+        self.last_save_time = time.time()
         while(self.measure.is_set()):
             with self.tkLock:
                 setpoint = float(self.tksetPointInput.get())
@@ -216,10 +224,14 @@ class MFCWindow(tk.Tk):
                 read_time = time.time()
                 # if len(self.time)>=1:
                 #     print(read_time-self.time[-1])
+            # MKS conversion is the same for every gas, so compute it outside the match
+            # (previously it was only set in the N2 branch -> NameError when gas = 'Ar')
+            new_true_pressure = mkspressure_unfiltered_avg#(mkspressure_unfiltered_avg/10)*(self.pressure_max-self.pressure_min)+self.pressure_min
+            true_pressure = 10**(kjlpressure_unfiltered_avg - 5)  # default if gas is unset
+
             match self.tkgas.get():
                 case 'N2':
                     true_pressure = 10**(kjlpressure_unfiltered_avg - 5)
-                    new_true_pressure = (mkspressure_unfiltered_avg/10)*(self.pressure_max-self.pressure_min)+self.pressure_min
 
                 case 'Ar':
                     print("ar")
@@ -236,36 +248,40 @@ class MFCWindow(tk.Tk):
             with self.daqLock:
                 self.ao_task.write(control, auto_start = True, timeout=1)
             with self.tkLock:
-                self.after(0, self.tksetPointInput.set(control))
-                self.after(0, self.tkpressure.set(true_pressure))
-                self.after(0, self.tkflowSignalOutput.set(flowSignal_unfiltered_avg))
-                self.after(0, self.tkmkspressure.set(new_true_pressure))
+                # pass the function and its argument separately so Tk runs it on the main thread
+                self.after(0, self.tksetPointInput.set, control)
+                self.after(0, self.tkpressure.set, true_pressure)
+                self.after(0, self.tkflowSignalOutput.set, flowSignal_unfiltered_avg)
+                self.after(0, self.tkmkspressure.set, new_true_pressure)
+                self.after(0, self.tkmksvoltage.set, mkspressure_unfiltered_avg)
+            # append data first, time last: save_to_file uses len(self.time) to take
+            # a consistent snapshot without needing a lock
             self.KJLvoltage.append(true_pressure)
             self.MKSvoltage.append(new_true_pressure)
-            self.time.append(time.time())
-            self.setPointVoltage.append(setpoint)
+            self.setPointVoltage.append(control)  # what was actually written to ao1
             self.flowSignalVoltage.append(flowSignal_unfiltered_avg)
+            self.time.append(read_time)
 
             self.update_plot(self.time[0])
+            if read_time - self.last_save_time >= 60:
+                self.save_to_file('autosave.csv')
+                self.last_save_time = read_time
             if self.stop.is_set():
                 self.measure.clear()
                 return
             
+            
     def update_plot(self, start_time):
         self.axes.clear()
         self.axes2.clear()
-        if len(self.time) >= 600:
-            time_axis = (np.array(self.time)-start_time)[-600:]
-            kjlpressure = np.array(self.KJLvoltage)[-600:]
-            set_point = np.array(self.setPointVoltage)[-600:]
-            flow_signal = np.array(self.flowSignalVoltage)[-600:]
-            mkspressure = np.array(self.MKSvoltage)[-600:]
-        else:
-            time_axis = (np.array(self.time)-start_time)
-            kjlpressure = np.array(self.KJLvoltage)
-            set_point = np.array(self.setPointVoltage)
-            flow_signal = np.array(self.flowSignalVoltage)
-            mkspressure = np.array(self.MKSvoltage)
+        # slice the list BEFORE converting: only the last 600 points get copied,
+        # instead of copying the entire multi-hour history every loop
+        n = 600
+        time_axis = np.array(self.time[-n:]) - start_time
+        kjlpressure = np.array(self.KJLvoltage[-n:])
+        set_point = np.array(self.setPointVoltage[-n:])
+        flow_signal = np.array(self.flowSignalVoltage[-n:])
+        mkspressure = np.array(self.MKSvoltage[-n:])
         self.axes.plot(time_axis, kjlpressure, label = "KJL Pressure (Torr) [ai0]")
         self.axes.plot(time_axis, mkspressure, label = "MKS Pressure (Torr) [ai1]")
         self.axes2.plot(time_axis, flow_signal, label = "MKS Flow Signal Output (V) [ai3]", color='xkcd:red')
@@ -302,6 +318,33 @@ class MFCWindow(tk.Tk):
                     return
                 case _:
                     return
+
+    def save_to_file(self, filename=None):
+        '''Save time and both pressure sensors to CSV. Safe to call while monitoring is running.'''
+        # snapshot: time is appended last, so every other list has at least n entries
+        n = len(self.time)
+        if n == 0:
+            print('No data to save')
+            return
+        t = np.array(self.time[:n])
+        kjl = np.array(self.KJLvoltage[:n])
+        mks = np.array(self.MKSvoltage[:n])
+
+        if filename is None:
+            filename = filedialog.asksaveasfilename(
+                defaultextension='.csv',
+                filetypes=[('CSV files', '*.csv')],
+                initialfile=time.strftime('pressure_%Y%m%d_%H%M%S.csv'))
+            if not filename:  # dialog cancelled
+                return
+
+        pd.DataFrame({
+            'time_s': t - t[0],
+            'unix_time': t,
+            'KJL_pressure_Torr': kjl,
+            'MKS_pressure_Torr': mks,
+        }).to_csv(filename, index=False)
+        print(f'Saved {n} points to {filename}')
 
 
 

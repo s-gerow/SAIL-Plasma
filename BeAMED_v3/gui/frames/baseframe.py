@@ -5,8 +5,8 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolb
 import logging
 from threading import Thread
 
-from gui.frames.styles import IndicatorButton, IND_ERROR, IND_ON, IND_WARN
-from threadcontroller import Controller, ActionResult, ConnectResult, DisconnectResult
+from BeAMED_v3.gui.frames.styles import IndicatorButton, IND_ERROR, IND_ON, IND_WARN
+from BeAMED_v3.threadcontroller import Controller, ActionResult, ConnectResult, DisconnectResult
 
 class BaseFrame(tk.LabelFrame):
     def __init__(self, parent, controller: Controller, equipment_name: str, text: str, _build=False):
