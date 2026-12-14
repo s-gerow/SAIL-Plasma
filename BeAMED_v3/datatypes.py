@@ -175,8 +175,8 @@ class DischargeData:
         #self.voltage_dmm_err = self.voltage_dmm*0.000001 # old uncertainty
         self.voltage_dmm_err = (0.00004 * self.voltage_dmm) + (0.000006 * 1000) + (0.00002 * max(0, self.voltage_dmm-500))
         self.gap_err = 0.05
-        self.pd_kjl_err = (self.pressure_kjl*self.gap_cm)*((self.pressure_kjl_err/self.pressure_kjl)+(0.05/self.gap_err)) #kurt J lesker d(pd)
-        self.pd_mks_err = (self.pressure_mks*self.gap_cm)*((self.pressure_mks_err/self.pressure_mks)+(0.05/self.gap_err)) #MKS d(pd)
+        self.pd_kjl_err = (self.pressure_kjl*self.gap_cm)*((self.pressure_kjl_err/self.pressure_kjl)+(0.05/self.gap_cm)) #kurt J lesker d(pd)
+        self.pd_mks_err = (self.pressure_mks*self.gap_cm)*((self.pressure_mks_err/self.pressure_mks)+(0.05/self.gap_cm)) #MKS d(pd)
 
 
 

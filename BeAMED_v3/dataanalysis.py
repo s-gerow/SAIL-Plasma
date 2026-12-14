@@ -391,8 +391,8 @@ def import_hdf5(path, reader:HDF5Reader):
     reader.open_file(path)
 
     discharge_data: dict[str, DischargeData_h5] = {}
-
-    for discharge in list(reader.list_discharges()):
+    print(reader.is_open())
+    for discharge in reader.list_discharges():
         discharge_data[discharge] = reader.get_discharge_data(discharge)
 
     VCR = []
@@ -426,7 +426,13 @@ def import_hdf5(path, reader:HDF5Reader):
         VCR.append(vcr)
         PD.append(pd)
         VCR_err.append( (0.00004 * vcr) + (0.000006 * 1000) + (0.00002 * max(0, vcr-500)))
-        PD_err.append(getattr(discharge_data[discharge].data, 'pd_mks_err'))
+        pressure_mks = getattr(discharge_data[discharge].data, 'pressure_mks')
+        pressure_mks_err = getattr(discharge_data[discharge].data, 'pressure_mks_err')
+        gap_cm = getattr(discharge_data[discharge].data, 'gap_cm')
+        gap_err = getattr(discharge_data[discharge].data, 'gap_err')
+        PD_err.append((pressure_mks*gap_cm)*((pressure_mks_err/pressure_mks)+(gap_err/gap_cm)))
+        #print(PD_err[0])
+        #print(getattr(discharge_data[discharge].data, 'pd_mks_err'))
 
     return PD, VCR, PD_err, VCR_err
 

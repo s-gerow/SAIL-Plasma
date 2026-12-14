@@ -41,7 +41,7 @@ class HDF5Reader:
         else:
             os.makedirs(dir_)
 
-    def list_discharges(self):
+    def list_discharges(self)->list:
         if not self.open:
             return
         with h5py.File(self._save_dir/self.filepath, mode='r') as f:

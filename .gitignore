@@ -3,6 +3,7 @@
 
 #Virtual Enviornment
 *.venv
+*.venv.nosync
 
 
 #Python
