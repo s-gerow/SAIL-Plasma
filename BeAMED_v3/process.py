@@ -108,6 +108,7 @@ class ExperimentProcess:
                 break
 
             self.pressure_atmosphere_set.clear()
+            self.pressure_flush_event.clear()
             self.feedthrough_ground_event.clear()
             self.pressure_min_event.clear()
             self.pi_settled_event.clear()
@@ -135,8 +136,8 @@ class ExperimentProcess:
             self._wait_for_thread_close(nidaq, dmm, scope, pwr)
 
             if isinstance(discharge_result, DischargeSkipped):
-                self.logger.info("Venting chamber to atmosphere")
-                self._wait_for_atmosphere(nidaq) #, timeout=300)
+                self.logger.info("Filling to 10 Torr in target gas")
+                self._fill_chamber() #, timeout=300)
                 continue
 
             if isinstance(discharge_result, DischargeComplete):
@@ -144,8 +145,8 @@ class ExperimentProcess:
                 self.writer.save_discharge(run_data)
 
             self.controller.queue.put(discharge_result)
-            self.logger.info("Venting chamber to atmosphere")
-            self._wait_for_atmosphere(nidaq) #, timeout=300)
+            self.logger.info("Filling to 10 Torr in target gas")
+            self._fill_chamber() #, timeout=300)
 
         self.controller.queue.put(
             ExperimentComplete(
@@ -156,7 +157,7 @@ class ExperimentProcess:
 
     def _run_discharge(self, pressure, params: ExperimentParams, nidaq, power) -> DischargeComplete | DischargeSkipped:
         # starting at atmosphere
-        MIN_PRESSURE = 0.1 # Torr
+        MIN_PRESSURE = 0.2 # Torr
         try:
             # because the valves and feedthrough are on different output tasks we need to either stop all of the
             # valves while setting feedthrough. or we set the feedthrough before all of the pressure stuff is done. 
@@ -212,11 +213,12 @@ class ExperimentProcess:
             # if pressure > 7.75:
             #     self.controller.run("nidaq_close_valves", "nidaq", "close_valves")
             # if pressure <= 1.7 or pressure > 1.9:
+            self.controller.run("nidaq_close_valve", 'nidaq', 'close_valves')
             self.controller.run("nidaq_set_pi", 'nidaq', "set_PI", kp = 0.2, ki=0, pressure_torr = pressure) #ki=0.005
-            if pressure < 1.5:
-                settle_time = 360
-            else:
-                settle_time=420
+            # if pressure < 1.5:
+            #     settle_time = 360
+            # else:
+            #     settle_time=420
             self.controller.run("nidaq_start_pi", 'nidaq', "start_PI", settled_event = self.pi_settled_event, settle_time=0)
             # wait for settled event to trigger
             while not self.pi_settled_event.is_set():
@@ -289,9 +291,12 @@ class ExperimentProcess:
         return
 
     def _fill_chamber(self):
-        self.controller.run("nidaq_pressure_read", 'nidaq', "start_pressure_acquisition", stop_event = self.pressure_flush_event, target_=50, target_trigger='rising')
+        self.pressure_flush_event.clear()
+        self.controller.run("nidaq_pressure_read", 'nidaq', "start_pressure_acquisition", stop_event = self.pressure_flush_event, target_=10, target_trigger='rising')
+        self.controller.run("nidaq_set_pi", "nidaq", "set_PI", kp=0.2, ki=0,pressure_torr=10)
         self.controller.run("nidaq_start_pi", 'nidaq', "start_PI", settled_event = self.pressure_flush_event, settle_time=0)
         while not self.pressure_flush_event.is_set():
             time.sleep(0.01)
-            self.logger.info("Chamber reached 50 Torr")
-            return
+        self.logger.info("Chamber reached 10 Torr")
+        self.controller.run("nidaq_stop_pi", "nidaq", "stop_PI")
+        return
